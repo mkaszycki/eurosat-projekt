@@ -4,6 +4,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torchvision import models
 
 
 class EuroSatCNN(nn.Module):
@@ -28,3 +29,25 @@ class EuroSatCNN(nn.Module):
         x = F.relu(self.fc1(x))
         x = self.dropout(x)
         return self.fc2(x)                    # [batch, 10]
+
+
+def build_transfer_model(num_classes=10, pretrained=True, tylko_fc=False):
+    """mobilenetv2 (google) wytrenowany na imagenet z nowa ostatnia warstwa na num_classes klas
+
+    pretrained=True  -> pobiera wagi z imagenet (do treningu)
+    pretrained=False -> losowe wagi (wystarczy przy wczytywaniu naszego .pt)
+    tylko_fc=True    -> zamraza cala siec poza ostatnia warstwa
+    """
+    wagi = models.MobileNet_V2_Weights.IMAGENET1K_V1 if pretrained else None
+    model = models.mobilenet_v2(weights=wagi)
+
+    # zamrazamy wagi wytrenowane na imagenet (nie beda aktualizowane)
+    if tylko_fc:
+        for parametr in model.parameters():
+            parametr.requires_grad = False
+
+    # klasyfikator mobilenetv2 to: dropout -> linear(1280 -> 1000 klas imagenet)
+    # podmieniamy linear na 1280 -> 10 klas eurosat
+    # nowa warstwa ma requires_grad=True, wiec zawsze sie uczy
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, num_classes)
+    return model
