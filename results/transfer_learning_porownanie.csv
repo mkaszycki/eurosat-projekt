@@ -1,0 +1,4 @@
+model,val acc,val loss,najlepsza epoka,liczba epok,czas treningu [s],s / epoka,parametry,parametry trenowane
+własna CNN,0.941,0.1772,20,25,400,16.0,2193226,2193226
+MobileNetV2 - tylko ostatnia warstwa,0.9212,0.2682,14,15,233,15.5,2236682,12810
+MobileNetV2 - cała sieć,0.9827,0.0531,14,19,392,20.6,2236682,2236682
